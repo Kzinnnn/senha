@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validador de Senha</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        .status {
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        .fraca { background-color: #ffebee; color: #c62828; }
+        .forte { background-color: #e8f5e9; color: #2e7d32; }
+        .perfeita { background-color: #e3f2fd; color: #1565c0; }
+        
+        .requisitos {
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+        .valido { color: green; }
+        .invalido { color: red; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Verificador de Senha</h2>
+    <label for="senha">Digite sua senha:</label>
+    <input type="password" id="senha" placeholder="Sua senha aqui..." oninput="validarSenha()">
+    
+    <div id="resultado" class="status"></div>
+
+    <div class="requisitos">
+        <p id="req-comprimento" class="invalido">❌ Pelo menos 12 caracteres</p>
+        <p id="req-maiuscula" class="invalido">❌ Pelo menos 1 letra maiúscula</p>
+    </div>
+</div>
+
+<script>
+function validarSenha() {
+    const senha = document.getElementById('senha').value;
+    const resultado = document.getElementById('resultado');
+    
+    const reqComprimento = document.getElementById('req-comprimento');
+    const reqMaiuscula = document.getElementById('req-maiuscula');
+
+    // Regras de validação obrigatórias
+    const temDozeCaracteres = senha.length >= 12;
+    const temMaiuscula = /[A-Z]/.test(senha);
+
+    // Atualiza a lista visual de requisitos obrigatórios
+    if (temDozeCaracteres) {
+        reqComprimento.className = "valido";
+        reqComprimento.innerHTML = "✔ Pelo menos 12 caracteres";
+    } else {
+        reqComprimento.className = "invalido";
+        reqComprimento.innerHTML = "❌ Pelo menos 12 caracteres";
+    }
+
+    if (temMaiuscula) {
+        reqMaiuscula.className = "valido";
+        reqMaiuscula.innerHTML = "✔ Pelo menos 1 letra maiúscula";
+    } else {
+        reqMaiuscula.className = "invalido";
+        reqMaiuscula.innerHTML = "❌ Pelo menos 1 letra maiúscula";
+    }
+
+    // Se não preencher os requisitos básicos, é Fraca de qualquer forma
+    if (!temDozeCaracteres || !temMaiuscula) {
+        if (senha.length > 0) {
+            resultado.style.display = "block";
+            resultado.className = "status fraca";
+            resultado.innerText = "Senha Fraca (Não atende aos requisitos mínimos)";
+        } else {
+            resultado.style.display = "none";
+        }
+        return;
+    }
+
+    // Regras adicionais para definir Forte vs Perfeita
+    const temMinuscula = /[a-z]/.test(senha);
+    const temNumero = /[0-9]/.test(senha);
+    const temEspecial = /[^A-Za-z0-9]/.test(senha);
+
+    resultado.style.display = "block";
+
+    // Se tem os requisitos básicos + números e minúsculas, é Forte. 
+    // Se tiver tudo isso MAIS caracteres especiais (ex: @, #, $), vira Perfeita.
+    if (temMinuscula && temNumero && temEspecial && senha.length >= 14) {
+        resultado.className = "status perfeita";
+        resultado.innerText = "Senha Perfeita! ✨";
+    } else {
+        resultado.className = "status forte";
+        resultado.innerText = "Senha Forte! 💪";
+    }
+}
+</script>
+
+</body>
+</html>
